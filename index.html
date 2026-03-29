@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>วันเกิดในบ้าน - บันทึกวันเกิดครอบครัว</title>
+    <!-- Google Fonts + Bootstrap + Icons + AOS + SweetAlert -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * {
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #b8e1fc 100%);
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        .card, .modal-content, .upcoming-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(2px);
+            border: none;
+            border-radius: 28px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05), 0 5px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .card {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-pastel {
+            background: #9bc1ff;
+            border: none;
+            color: #1e3a5f;
+            font-weight: 500;
+            border-radius: 40px;
+            padding: 8px 20px;
+            transition: 0.2s;
+        }
+
+        .btn-pastel:hover {
+            background: #7daeff;
+            color: white;
+            transform: scale(0.97);
+        }
+
+        .btn-outline-pastel {
+            border: 1.5px solid #6d9eff;
+            background: transparent;
+            color: #2c5282;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        .btn-outline-pastel:hover {
+            background: #6d9eff20;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 0 0 30px 30px;
+            padding: 12px 24px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .badge-relation {
+            background: #cfe5ff;
+            color: #2b4f8c;
+            border-radius: 50px;
+            padding: 5px 14px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-female {
+            background: #ffe0f0;
+            color: #b34180;
+        }
+
+        .badge-male {
+            background: #d9efff;
+            color: #2c6e9e;
+        }
+
+        .upcoming-badge {
+            background: #fde68a;
+            color: #92400e;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            padding: 5px 12px;
+            font-weight: 600;
+        }
+
+        .btn-copy {
+            background: #e2f0ff;
+            border-radius: 60px;
+            border: none;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+        }
+
+        .btn-copy:hover {
+            background: #c4dfff;
+        }
+
+        .wish-box {
+            background: #f4f9ff;
+            border-radius: 40px;
+            padding: 12px 20px;
+            border-left: 5px solid #6d9eff;
+        }
+
+        .avatar-img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 50%;
+            background: #e9ecef;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-preview {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            background: #f1f5f9;
+        }
+
+        footer {
+            font-size: 0.8rem;
+            color: #3d5a80;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: #5f8bb3;
+            transition: 0.1s;
+            z-index: 10;
+            position: relative;
+        }
+
+        .btn-icon:hover {
+            color: #2c5282;
+        }
+
+        .form-control, .form-select {
+            border-radius: 50px;
+            border: 1px solid #cbd5e6;
+        }
+
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 1rem;
+            }
+        }
+
+        /* ป้องกันการเกิด ripple effect บนปุ่ม edit/delete ตอนคลิกการ์ด */
+        .card .btn-icon {
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-birthday-cake me-2" style="color:#4682b4;"></i> วันเกิดในบ้าน (Realtime)
+            </a>
+            <div class="d-flex ms-auto align-items-center gap-2" id="authSection">
+                <div id="userInfo" class="d-flex align-items-center gap-2"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" id="mainApp" style="display: none;">
+        <!-- แจ้งเตือนล่วงหน้า + สุ่มคำอวยพร -->
+        <div class="row g-4 mb-4" data-aos="fade-up">
+            <div class="col-lg-7">
+                <div class="card p-3 h-100">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="bi bi-bell-fill me-2 text-warning"></i> แจ้งเตือนล่วงหน้า (30 วัน)</h5>
+                        <div id="upcomingList" class="row g-2">
+                            <div class="col-12 text-muted">กำลังโหลด...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card p-3 h-100">
+                    <div class="card-body">
+                        <h5 class="card-title mb-2"><i class="bi bi-stars"></i> สุ่มคำอวยพร</h5>
+                        <div id="randomWishText" class="wish-box mb-3">กดปุ่มสุ่มเพื่อรับพรดีๆ</div>
+                        <div class="d-flex gap-2">
+                            <button id="randomWishBtn" class="btn btn-pastel flex-grow-1"><i class="bi bi-shuffle"></i> สุ่มคำอวยพร</button>
+                            <button id="copyWishBtn" class="btn btn-outline-pastel"><i class="bi bi-files"></i> คัดลอก</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ปุ่มเพิ่มวันเกิด -->
+        <div class="d-flex justify-content-between align-items-center mb-3" data-aos="fade-right">
+            <h4 class="fw-semibold" style="color:#2c5a7a;"><i class="bi bi-people"></i> รายการวันเกิดครอบครัว</h4>
+            <button class="btn btn-pastel" id="addBirthdayBtn"><i class="bi bi-plus-lg"></i> เพิ่มวันเกิด</button>
+        </div>
+
+        <!-- รายการการ์ด (คลิกที่การ์ดเพื่อดูรายละเอียด) -->
+        <div class="row g-4" id="birthdayCardsContainer" data-aos="fade-up"></div>
+        <footer>© ครอบครัวสุขสันต์ — คลิกที่การ์ดเพื่อดูข้อมูลวันเกิด (แบบไทย + DD/MM/YYYY)</footer>
+    </div>
+
+    <!-- หน้าจอ Login -->
+    <div id="loginScreen" class="container text-center" style="margin-top: 15vh;">
+        <div class="card p-5 mx-auto" style="max-width: 450px;" data-aos="zoom-in">
+            <i class="fas fa-gift fa-3x mb-3" style="color:#6d9eff;"></i>
+            <h3 class="mb-3">บันทึกวันเกิดคนในบ้าน</h3>
+            <p class="text-secondary">เข้าสู่ระบบด้วย Google เพื่อจัดการวันเกิด พ่อ แม่ พี่น้อง ญาติ พร้อมรูปภาพและแจ้งเตือนล่วงหน้า</p>
+            <button id="googleLoginBtn" class="btn btn-pastel mt-2"><i class="fab fa-google me-2"></i> เข้าสู่ระบบด้วย Google</button>
+        </div>
+    </div>
+
+    <!-- Modal เพิ่ม/แก้ไข -->
+    <div class="modal fade" id="birthdayModal" data-bs-backdrop="static" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content p-2">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title" id="modalTitle"><i class="bi bi-calendar-heart"></i> เพิ่มข้อมูลวันเกิด</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="birthdayForm">
+                        <input type="hidden" id="editDocId" value="">
+                        <div class="row g-3">
+                            <div class="col-md-4"><label class="form-label">คำนำหน้า</label><select class="form-select" id="prefix">
+                                    <option value="นาย">นาย</option>
+                                    <option value="นาง">นาง</option>
+                                    <option value="นางสาว">นางสาว</option>
+                                    <option value="เด็กชาย">เด็กชาย</option>
+                                    <option value="เด็กหญิง">เด็กหญิง</option>
+                                    <option value="ไม่ระบุ">ไม่ระบุ</option>
+                                </select></div>
+                            <div class="col-md-4"><label class="form-label">ชื่อ</label><input type="text" class="form-control" id="firstName" placeholder="ชื่อ" required></div>
+                            <div class="col-md-4"><label class="form-label">นามสกุล</label><input type="text" class="form-control" id="lastName" placeholder="นามสกุล" required></div>
+                        </div>
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6"><label class="form-label">ความสัมพันธ์</label><select class="form-select" id="relation">
+                                    <option value="ตนเอง">ตนเอง</option>
+                                    <option value="แฟน">แฟน</option>
+                                    <option value="พ่อ">พ่อ</option>
+                                    <option value="แม่">แม่</option>
+                                    <option value="พี่ชาย">พี่ชาย</option>
+                                    <option value="น้องชาย">น้องชาย</option>
+                                    <option value="พี่สาว">พี่สาว</option>
+                                    <option value="น้องสาว">น้องสาว</option>
+                                    <option value="อา">อา</option>
+                                    <option value="น้า">น้า</option>
+                                    <option value="ปู่">ปู่</option>
+                                    <option value="ย่า">ย่า</option>
+                                    <option value="ตา">ตา</option>
+                                    <option value="ยาย">ยาย</option>
+                                    <option value="ทวด">ทวด</option>
+                                    <option value="อื่นๆ">อื่นๆ</option>
+                                </select></div>
+                            <div class="col-md-6"><label class="form-label">วันเดือนปีเกิด</label><input type="date" class="form-control" id="birthDate" required></div>
+                        </div>
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6"><label class="form-label">เพศ</label>
+                                <div class="d-flex gap-4 mt-2">
+                                    <div class="form-check"><input class="form-check-input" type="radio" name="genderModal" id="genderMale" value="male"><label class="form-check-label" for="genderMale"><i class="fas fa-mars text-primary"></i> ชาย</label></div>
+                                    <div class="form-check"><input class="form-check-input" type="radio" name="genderModal" id="genderFemale" value="female"><label class="form-check-label" for="genderFemale"><i class="fas fa-venus text-danger"></i> หญิง</label></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6"><label class="form-label">URL รูปภาพ (อวาตาร์)</label><input type="url" class="form-control" id="imageUrl" placeholder="https://example.com/photo.jpg">
+                                <div class="mt-2"><img id="liveImagePreview" class="image-preview" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="preview"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button><button type="submit" class="btn btn-pastel" id="saveBtn">บันทึก</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Realtime DB) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getDatabase, ref, push, set, update, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // Firebase Config (ของคุณ)
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-kwKiG8rUfWgyMN9SvfK0-GOIEjgg38I",
+            authDomain: "birthdays-a4b4b.firebaseapp.com",
+            databaseURL: "https://birthdays-a4b4b-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "birthdays-a4b4b",
+            storageBucket: "birthdays-a4b4b.firebasestorage.app",
+            messagingSenderId: "478406833726",
+            appId: "1:478406833726:web:8266443e69ce161ad3c36f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // DOM elements
+        const loginScreen = document.getElementById('loginScreen');
+        const mainApp = document.getElementById('mainApp');
+        const googleLoginBtn = document.getElementById('googleLoginBtn');
+        const addBirthdayBtn = document.getElementById('addBirthdayBtn');
+        const birthdayForm = document.getElementById('birthdayForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const editDocIdInput = document.getElementById('editDocId');
+        const prefixSelect = document.getElementById('prefix');
+        const firstNameInput = document.getElementById('firstName');
+        const lastNameInput = document.getElementById('lastName');
+        const relationSelect = document.getElementById('relation');
+        const birthDateInput = document.getElementById('birthDate');
+        const genderMale = document.getElementById('genderMale');
+        const genderFemale = document.getElementById('genderFemale');
+        const imageUrlInput = document.getElementById('imageUrl');
+        const liveImagePreview = document.getElementById('liveImagePreview');
+        const upcomingContainer = document.getElementById('upcomingList');
+        const birthdayCardsContainer = document.getElementById('birthdayCardsContainer');
+        const randomWishBtn = document.getElementById('randomWishBtn');
+        const randomWishTextDiv = document.getElementById('randomWishText');
+        const copyWishBtn = document.getElementById('copyWishBtn');
+        const userInfoDiv = document.getElementById('userInfo');
+
+        let currentUser = null;
+        let unsubscribeRealtime = null;
+        let allBirthdays = [];
+        let isSubmitting = false;
+        let bsModal;
+        if (typeof bootstrap !== 'undefined') bsModal = new bootstrap.Modal(document.getElementById('birthdayModal'));
+
+        // ---------- คำอวยพร ----------
+        const wishes = [
+            "🎂 ขอให้มีความสุขมากๆ สุขภาพแข็งแรง ร่ำรวยความรักนะครับ/คะ",
+            "🎉 สุขสันต์วันเกิด! ขอให้สมหวังในทุกสิ่งที่ตั้งใจ มีแต่เรื่องดีๆ เข้ามาในชีวิต",
+            "🌸 ขอให้วันเกิดปีนี้เต็มไปด้วยรอยยิ้ม เสียงหัวเราะ และความประทับใจ",
+            "✨ ขอให้โชคดีมีชัย คิดสิ่งใดสมปรารถนา สุขภาพกายใจแข็งแรง",
+            "🍀 สุขสันต์วันเกิดนะคะ/ครับ ขอให้เป็นคนดี มีความสุข ความรัก และความสำเร็จ",
+            "🎈 ขอให้มีแต่คนรัก คนเอ็นดู ประสบการณ์ดีๆ รออยู่ข้างหน้า",
+            "🌟 สุขสันต์วันเกิด! ขอให้ชีวิตเจิดจรัส เหมือนดวงดาวบนฟ้า",
+            "🎁 ขอให้อนาคตสดใส การงานมั่นคง เงินทองไหลมาเทมา",
+            "💖 ขอให้หัวใจเบิกบาน ทุกวันที่ผ่านไปคือความทรงจำดีๆ",
+            "🥳 สุขสันต์วันเกิด! ขอให้อายุยืนยาว สุขภาพดี มีกำลังทำทุกความฝัน"
+        ];
+        function getRandomWish() { return wishes[Math.floor(Math.random() * wishes.length)]; }
+        function displayRandomWish() { const wish = getRandomWish(); randomWishTextDiv.innerHTML = `<i class="bi bi-chat-heart me-2"></i> ${wish}`; return wish; }
+        randomWishBtn.addEventListener('click', () => displayRandomWish());
+        copyWishBtn.addEventListener('click', async () => {
+            const text = randomWishTextDiv.innerText;
+            try { await navigator.clipboard.writeText(text); Swal.fire({ icon: 'success', title: 'คัดลอกคำอวยพรแล้ว', toast: true, timer: 1500, showConfirmButton: false, position: 'top-end' }); }
+            catch { Swal.fire('ลองใหม่อีกครั้ง', '', 'error'); }
+        });
+
+        imageUrlInput.addEventListener('input', (e) => {
+            let url = e.target.value;
+            if (url && (url.startsWith('http') || url.startsWith('https'))) { liveImagePreview.src = url; liveImagePreview.onerror = () => liveImagePreview.src = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'; }
+            else liveImagePreview.src = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+        });
+
+        // helper คำนวณวัน
+        function getNextBirthdayInfo(birthDateStr) {
+            if (!birthDateStr) return null;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const [year, month, day] = birthDateStr.split('-').map(Number);
+            let next = new Date(today.getFullYear(), month - 1, day);
+            if (next < today) next = new Date(today.getFullYear() + 1, month - 1, day);
+            const daysLeft = Math.ceil((next - today) / (1000 * 60 * 60 * 24));
+            return { daysLeft };
+        }
+        function calculateAge(birthDateStr) {
+            const today = new Date();
+            const birth = new Date(birthDateStr);
+            let age = today.getFullYear() - birth.getFullYear();
+            const m = today.getMonth() - birth.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+            return age;
+        }
+
+        // ตรวจสอบข้อมูลซ้ำ
+        async function checkDuplicate(firstName, lastName, birthDate, excludeId = null) {
+            if (!currentUser) return false;
+            const userBirthdaysRef = ref(db, `users/${currentUser.uid}/birthdays`);
+            const snapshot = await new Promise((resolve) => {
+                onValue(userBirthdaysRef, (snap) => resolve(snap), { onlyOnce: true });
+            });
+            const data = snapshot.val();
+            if (!data) return false;
+            for (const [id, item] of Object.entries(data)) {
+                if (excludeId && id === excludeId) continue;
+                if (item.firstName === firstName && item.lastName === lastName && item.birthDate === birthDate) return true;
+            }
+            return false;
+        }
+
+        // เรนเดอร์แจ้งเตือนล่วงหน้า
+        function renderUpcoming(birthdays) {
+            const upcoming = birthdays.map(b => ({ ...b, ...getNextBirthdayInfo(b.birthDate) }))
+                .filter(b => b.daysLeft !== null && b.daysLeft >= 0 && b.daysLeft <= 30)
+                .sort((a, b) => a.daysLeft - b.daysLeft);
+            if (upcoming.length === 0) { upcomingContainer.innerHTML = `<div class="col-12 text-muted"><i class="bi bi-emoji-smile"></i> ไม่มีวันเกิดที่ใกล้ถึงใน 30 วันนี้</div>`; return; }
+            let html = '';
+            upcoming.forEach(b => {
+                const genderIcon = b.gender === 'male' ? '<i class="fas fa-mars text-primary"></i>' : '<i class="fas fa-venus text-danger"></i>';
+                html += `<div class="col-md-6 col-12"><div class="d-flex align-items-center justify-content-between bg-white p-2 rounded-4 shadow-sm"><div><strong>${b.prefix}${b.firstName} ${b.lastName}</strong> ${genderIcon} <span class="badge bg-info-subtle text-dark ms-1">${b.daysLeft} วัน</span></div><small class="text-secondary">${new Date(b.birthDate).toLocaleDateString('th-TH', { day: 'numeric', month: 'long' })}</small></div></div>`;
+            });
+            upcomingContainer.innerHTML = `<div class="row g-2 w-100">${html}</div>`;
+        }
+
+        // แสดงรายละเอียดการ์ดเมื่อคลิก (format วันเดือนปีแบบไทย + DD/MM/YYYY)
+        function showBirthdayDetail(birthday) {
+            const birthDateObj = new Date(birthday.birthDate);
+            // DD/MM/YYYY
+            const day = birthDateObj.getDate().toString().padStart(2, '0');
+            const month = (birthDateObj.getMonth() + 1).toString().padStart(2, '0');
+            const year = birthDateObj.getFullYear();
+            const ddmmyyyy = `${day}/${month}/${year}`;
+            // แบบไทย (วันเดือนปี พ.ศ.)
+            const thaiDate = birthDateObj.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+            const age = calculateAge(birthday.birthDate);
+            const genderIcon = birthday.gender === 'male' ? '<i class="fas fa-mars text-primary"></i> ชาย' : '<i class="fas fa-venus text-danger"></i> หญิง';
+            const imgUrl = birthday.imageUrl && birthday.imageUrl.trim() !== '' ? birthday.imageUrl : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+            
+            Swal.fire({
+                title: `${birthday.prefix}${birthday.firstName} ${birthday.lastName}`,
+                html: `
+                    <div class="text-center mb-3">
+                        <img src="${imgUrl}" style="width:100px; height:100px; object-fit:cover; border-radius:50%; border:2px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+                    </div>
+                    <div class="text-start mx-3">
+                        <table class="table table-borderless" style="font-size:1rem;">
+                            <tr><td style="padding:0.3rem 0;"><strong>📌 ความสัมพันธ์:</strong></td><td style="padding:0.3rem 0;">${birthday.relation}</td></tr>
+                            <tr><td style="padding:0.3rem 0;"><strong>⚥ เพศ:</strong></td><td style="padding:0.3rem 0;">${genderIcon}</td></tr>
+                            <tr><td style="padding:0.3rem 0;"><strong>📅 วันเกิด (แบบไทย):</strong></td><td style="padding:0.3rem 0;">${thaiDate}</td></tr>
+                            <tr><td style="padding:0.3rem 0;"><strong>📆 วันเกิด (DD/MM/YYYY):</strong></td><td style="padding:0.3rem 0;">${ddmmyyyy}</td></tr>
+                            <tr><td style="padding:0.3rem 0;"><strong>🎂 อายุ:</strong></td><td style="padding:0.3rem 0;">${age} ปี</td></tr>
+                        </table>
+                    </div>
+                `,
+                focusConfirm: false,
+                confirmButtonText: 'ปิด',
+                confirmButtonColor: '#6d9eff',
+                background: '#fffef7',
+                backdrop: true,
+                width: '480px'
+            });
+        }
+
+        // เรนเดอร์การ์ดทั้งหมด (เพิ่ม data-id และ event delegation สำหรับคลิกดูรายละเอียด)
+        function renderCards(birthdays) {
+            if (!birthdays.length) { birthdayCardsContainer.innerHTML = `<div class="col-12 text-center py-5 text-muted"><i class="bi bi-emoji-frown"></i> ยังไม่มีข้อมูล กดเพิ่มวันเกิดเลย!</div>`; return; }
+            const sorted = [...birthdays].sort((a, b) => (getNextBirthdayInfo(a.birthDate)?.daysLeft || 999) - (getNextBirthdayInfo(b.birthDate)?.daysLeft || 999));
+            let cards = '';
+            sorted.forEach(b => {
+                const age = calculateAge(b.birthDate);
+                const formattedThai = new Date(b.birthDate).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+                const genderBadge = b.gender === 'male' ? 'badge-male' : 'badge-female';
+                const genderIcon = b.gender === 'male' ? 'fa-mars' : 'fa-venus';
+                const genderText = b.gender === 'male' ? 'ชาย' : 'หญิง';
+                const imgUrl = b.imageUrl && b.imageUrl.trim() !== '' ? b.imageUrl : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+                cards += `
+        <div class="col-md-6 col-lg-4" data-aos="fade-up">
+          <div class="card h-100 border-0" data-id="${b.id}">
+            <div class="card-body">
+              <div class="d-flex gap-3">
+                <img src="${imgUrl}" class="avatar-img" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'">
+                <div class="flex-grow-1">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <h5 class="birthday-name mb-0">${b.prefix}${b.firstName} ${b.lastName}</h5>
+                    <div class="action-buttons">
+                        <button class="btn-icon edit-birthday" data-id="${b.id}" data-prefix="${b.prefix}" data-fname="${b.firstName}" data-lname="${b.lastName}" data-relation="${b.relation}" data-date="${b.birthDate}" data-gender="${b.gender}" data-img="${b.imageUrl || ''}"><i class="bi bi-pencil-square"></i></button>
+                        <button class="btn-icon delete-birthday ms-1" data-id="${b.id}" data-name="${b.firstName} ${b.lastName}"><i class="bi bi-trash3"></i></button>
+                    </div>
+                  </div>
+                  <div><span class="badge-relation ${genderBadge}"><i class="fas ${genderIcon} me-1"></i> ${b.relation} · ${genderText}</span></div>
+                  <div class="mt-2 small"><i class="bi bi-calendar-heart"></i> ${formattedThai}</div>
+                  <div class="small text-info"><i class="bi bi-gift"></i> วันเกิดถัดไป: ${getNextBirthdayInfo(b.birthDate)?.daysLeft || 0} วัน</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+            });
+            birthdayCardsContainer.innerHTML = cards;
+            
+            // ผูก event edit / delete (เหมือนเดิม)
+            document.querySelectorAll('.edit-birthday').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();  // ป้องกันการ์ดถูกคลิก
+                    openEditModal(btn.dataset.id, btn.dataset.prefix, btn.dataset.fname, btn.dataset.lname, btn.dataset.relation, btn.dataset.date, btn.dataset.gender, btn.dataset.img);
+                });
+            });
+            document.querySelectorAll('.delete-birthday').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.id;
+                    const name = btn.dataset.name;
+                    const result = await Swal.fire({ title: `ลบ ${name}?`, text: "ข้อมูลจะถูกลบอย่างถาวร", icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', confirmButtonText: 'ลบ' });
+                    if (result.isConfirmed && currentUser) {
+                        await remove(ref(db, `users/${currentUser.uid}/birthdays/${id}`));
+                        Swal.fire('ลบสำเร็จ', '', 'success');
+                    }
+                });
+            });
+        }
+
+        function openEditModal(id, prefix, fname, lname, relation, date, gender, img) {
+            modalTitle.innerHTML = '<i class="bi bi-pencil-square"></i> แก้ไขวันเกิด';
+            editDocIdInput.value = id;
+            prefixSelect.value = prefix;
+            firstNameInput.value = fname;
+            lastNameInput.value = lname;
+            relationSelect.value = relation;
+            birthDateInput.value = date;
+            if (gender === 'male') genderMale.checked = true;
+            else if (gender === 'female') genderFemale.checked = true;
+            imageUrlInput.value = img || '';
+            liveImagePreview.src = (img && img.trim()) ? img : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+            bsModal.show();
+        }
+
+        function resetModalForm() {
+            modalTitle.innerHTML = '<i class="bi bi-calendar-heart"></i> เพิ่มข้อมูลวันเกิด';
+            editDocIdInput.value = '';
+            prefixSelect.value = 'นาย';
+            firstNameInput.value = '';
+            lastNameInput.value = '';
+            relationSelect.value = 'ตนเอง';
+            birthDateInput.value = '';
+            genderMale.checked = false;
+            genderFemale.checked = false;
+            imageUrlInput.value = '';
+            liveImagePreview.src = 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+        }
+
+        addBirthdayBtn.addEventListener('click', () => { resetModalForm(); bsModal.show(); });
+
+        birthdayForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isSubmitting) return;
+            if (!currentUser) { Swal.fire('กรุณาเข้าสู่ระบบ', '', 'warning'); return; }
+            const prefix = prefixSelect.value;
+            const firstName = firstNameInput.value.trim();
+            const lastName = lastNameInput.value.trim();
+            const relation = relationSelect.value;
+            const birthDate = birthDateInput.value;
+            const gender = genderMale.checked ? 'male' : (genderFemale.checked ? 'female' : null);
+            const imageUrl = imageUrlInput.value.trim();
+            if (!firstName || !lastName || !birthDate || !gender) { Swal.fire('กรุณากรอกข้อมูลให้ครบ', 'ชื่อ,นามสกุล,วันเกิด,เพศ', 'error'); return; }
+            const docId = editDocIdInput.value;
+            const isDuplicate = await checkDuplicate(firstName, lastName, birthDate, docId || null);
+            if (isDuplicate) { Swal.fire('ข้อมูลซ้ำ', 'มีคนชื่อและวันเกิดเดียวกันในระบบแล้ว', 'error'); return; }
+            isSubmitting = true;
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> กำลังบันทึก...';
+            const data = { prefix, firstName, lastName, relation, birthDate, gender, imageUrl: imageUrl || '', userId: currentUser.uid, updatedAt: new Date().toISOString() };
+            try {
+                const userBirthdaysRef = ref(db, `users/${currentUser.uid}/birthdays`);
+                if (docId) {
+                    await update(ref(db, `users/${currentUser.uid}/birthdays/${docId}`), data);
+                    Swal.fire({ icon: 'success', title: 'อัปเดตสำเร็จ!', text: 'ข้อมูลวันเกิดถูกแก้ไขเรียบร้อย', timer: 1800, showConfirmButton: false });
+                } else {
+                    const newRef = push(userBirthdaysRef);
+                    await set(newRef, { ...data, createdAt: new Date().toISOString(), id: newRef.key });
+                    Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ!', text: 'เพิ่มวันเกิดใหม่แล้ว สามารถกดดูที่การ์ดได้เลย', timer: 2000, showConfirmButton: false });
+                }
+                bsModal.hide();
+                resetModalForm();
+            } catch (err) { Swal.fire('เกิดข้อผิดพลาด', err.message, 'error'); }
+            finally { isSubmitting = false; saveBtn.disabled = false; saveBtn.innerHTML = 'บันทึก'; }
+        });
+
+        // เริ่มต้นฟังข้อมูล Realtime
+        function subscribeToBirthdays(userId) {
+            if (unsubscribeRealtime) unsubscribeRealtime();
+            const userBirthdaysRef = ref(db, `users/${userId}/birthdays`);
+            const onData = (snapshot) => {
+                const data = snapshot.val();
+                const list = [];
+                if (data) {
+                    for (const [key, value] of Object.entries(data)) {
+                        list.push({ id: key, ...value });
+                    }
+                }
+                allBirthdays = list;
+                renderUpcoming(allBirthdays);
+                renderCards(allBirthdays);
+            };
+            onValue(userBirthdaysRef, onData);
+            unsubscribeRealtime = () => off(userBirthdaysRef, 'value', onData);
+        }
+
+        // Event delegation: คลิกที่การ์ดเพื่อดูรายละเอียด (ยกเว้นกรณีกดปุ่ม edit/delete)
+        birthdayCardsContainer.addEventListener('click', (e) => {
+            // หา card ที่ถูกคลิก (closest .card)
+            const card = e.target.closest('.card');
+            if (!card) return;
+            // ถ้าคลิกที่ปุ่มแก้ไขหรือลบ หรือภายในปุ่มเหล่านั้น ให้ยกเลิก
+            if (e.target.closest('.edit-birthday') || e.target.closest('.delete-birthday')) return;
+            const id = card.dataset.id;
+            if (id) {
+                const birthday = allBirthdays.find(b => b.id === id);
+                if (birthday) showBirthdayDetail(birthday);
+            }
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                loginScreen.style.display = 'none';
+                mainApp.style.display = 'block';
+                userInfoDiv.innerHTML = `<span><i class="bi bi-google"></i> ${user.displayName || user.email}</span><button id="logoutBtn" class="btn btn-sm btn-outline-pastel"><i class="bi bi-box-arrow-right"></i> ออกจากระบบ</button>`;
+                document.getElementById('logoutBtn')?.addEventListener('click', () => signOut(auth));
+                subscribeToBirthdays(user.uid);
+                displayRandomWish();
+            } else {
+                currentUser = null;
+                loginScreen.style.display = 'block';
+                mainApp.style.display = 'none';
+                userInfoDiv.innerHTML = '';
+                if (unsubscribeRealtime) { unsubscribeRealtime(); unsubscribeRealtime = null; }
+            }
+        });
+
+        googleLoginBtn.addEventListener('click', async () => {
+            try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+            catch (err) { Swal.fire('เข้าสู่ระบบล้มเหลว', err.message, 'error'); }
+        });
+
+        import AOS from "https://cdn.skypack.dev/aos@2.3.4";
+        AOS.init({ duration: 600, once: true });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
